@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AstroLive · Prototype · First session (A/B) + Returning user</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Poppins,system-ui,sans-serif;background:#1E0B3A;color:#fff;display:flex;gap:32px;justify-content:center;align-items:flex-start;padding:24px;min-height:100vh}
+  .device{width:384px;padding:12px;border-radius:40px;background:#0d0520;box-shadow:0 20px 60px #0008;flex:none;position:sticky;top:24px}
+  .screen{position:relative;width:360px;height:800px;border-radius:28px;overflow-y:auto;overflow-x:hidden;background:#F9F4FE;scrollbar-width:none}
+  .screen::-webkit-scrollbar{display:none}
+  .canvas{position:relative;width:360px}
+  .canvas img{display:block;width:360px}
+  .hs{position:absolute;cursor:pointer;border-radius:10px}
+  .show .hs{outline:2px dashed #FFB020;background:#FFB02022}
+  .show .hs.demo{outline-color:#FF4D8D;background:#FF4D8D22}
+  .show .hs.demo::after{content:attr(data-label);position:absolute;left:2px;top:2px;font-size:8px;line-height:1.1;color:#FF4D8D;font-weight:600}
+  .toast{position:absolute;left:20px;right:20px;bottom:96px;padding:12px 16px;border-radius:12px;background:#1E0B3A;color:#fff;font-size:13px;display:none;z-index:5;box-shadow:0 6px 20px #0005}
+  .timer{position:absolute;right:12px;bottom:12px;font-size:10px;padding:3px 8px;border-radius:999px;background:#7413D3cc;color:#fff;display:none;z-index:5}
+  .panel{width:480px;max-width:100%}
+  h1{font-size:18px;margin:0 0 4px}
+  .sub{font-size:12px;opacity:.7;margin-bottom:14px}
+  .journeys{display:flex;gap:8px;margin-bottom:12px}
+  .jbtn{flex:1;text-align:left;border-radius:16px;padding:10px 12px;background:#2A1450;color:#EBDDFB;border:2px solid transparent;cursor:pointer;font:inherit}
+  .jbtn b{display:block;font-size:12px;color:#fff}
+  .jbtn span{font-size:10px;opacity:.75}
+  .jbtn.on{border-color:#C7A3F0;background:#3A1A6E}
+  .now{background:#2A1450;border-radius:16px;padding:14px 16px;margin-bottom:12px}
+  .now .top{display:flex;justify-content:space-between;align-items:center}
+  .now .code{font-size:22px;font-weight:700;color:#C7A3F0}
+  .badge{font-size:10px;font-weight:600;padding:3px 8px;border-radius:999px;background:#7413D3}
+  .badge.paid{background:#1FAF7A}
+  .now .name{font-size:13px}
+  .path{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 4px}
+  .path i{font-style:normal;font-size:10px;padding:2px 7px;border-radius:999px;background:#1E0B3A;color:#9A95A8}
+  .path i.done{color:#C7A3F0}
+  .path i.cur{background:#7413D3;color:#fff}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  button{font:inherit;font-size:12px;border:0;border-radius:999px;padding:7px 12px;cursor:pointer;background:#7413D3;color:#fff}
+  button.ghost{background:#2A1450;color:#EBDDFB}
+  button.demo{background:#FF4D8D}
+  button.pathb{background:#1FAF7A33;color:#B8F0DA;font-size:11px;padding:5px 10px}
+  label{font-size:12px;display:flex;gap:6px;align-items:center;cursor:pointer}
+  .lane{margin-top:12px}
+  .lane h3{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin:0 0 6px}
+  .lane .row{margin:0}
+  .lane button{background:#2A1450;color:#EBDDFB;font-size:11px;padding:5px 10px}
+  .lane button.on{background:#7413D3;color:#fff}
+  .links{font-size:12px;opacity:.85;margin:6px 0 0;padding-left:16px}
+  .links li{margin:2px 0}
+  kbd{background:#2A1450;border-radius:4px;padding:1px 5px;font-size:11px}
+</style>
+</head>
+<body>
+<div class="device"><div class="screen" id="screen"><div class="canvas" id="canvas"><img id="img" alt=""></div><div class="toast" id="toast"></div><div class="timer" id="timer"></div></div></div>
+<div class="panel">
+  <h1>AstroLive · Complete prototype</h1>
+  <div class="sub"><kbd>H</kbd> show hotspots · <kbd>←</kbd> back · <kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> restart a journey</div>
+  <div class="journeys">
+    <button class="jbtn" id="j1" onclick="proto.start(1)"><b>▶ Journey 1 — Version B (₹1)</b><span>1A → 1B → 1C → 2A → P1 → P2 → 3A → 3B → session → 5A</span></button>
+    <button class="jbtn" id="j2" onclick="proto.start(2)"><b>▶ Journey 2 — Returning user</b><span>1A (logged in) → 6A-2 · splash demos open 6A-1 / 6A-3a / 6A-3b</span></button>
+    <button class="jbtn" id="j3" onclick="proto.start(3)"><b>▶ Journey 3 — Version A</b><span>1B-A → 1C → 2A-A → 3A-A (no payment)</span></button>
+  </div>
+  <div class="row" id="pathRow"></div>
+  <div class="now">
+    <div class="top"><div class="code" id="code"></div><span class="badge" id="badge"></span></div>
+    <div class="name" id="name"></div>
+    <div class="path" id="path"></div>
+    <ul class="links" id="links"></ul>
+  </div>
+  <div class="row">
+    <button class="ghost" onclick="proto.back()">← Back</button>
+    <label><input type="checkbox" id="showHs"> Show hotspots</label>
+    <label><input type="checkbox" id="pauseAuto"> Pause auto-advance</label>
+  </div>
+  <div class="row" id="demoRow"></div>
+  <div id="lanes"></div>
+</div>
+<script>
+/* Hotspot: [label, target, x, y, w, h, delayMs?, toastMsg?]. Targets starting with @ are resolved by journey state (see R). */
+const S={
+ bru2z:{c:"1A",n:"Splash",lane:0,hs:[],auto:["@splash",2500,"session check + price group"],demo:[["J2 · ₹1 used, never recharged","K3iEW",0,0,120,36],["J2 · not paid yet","E8JMTO",120,0,120,36],["J2 · ₹1 session saved","w1Jx8",240,0,120,36]]},
+ mi0Nu:{c:"1B",n:"Login — empty",lane:0,hs:[["Mobile number field","d1OkdX",20,412,320,52]]},
+ d1OkdX:{c:"1B",n:"Login — number entered",lane:0,hs:[["Continue","cL3AQ",20,682,320,56],["Clear","mi0Nu",302,423,30,30]]},
+ cL3AQ:{c:"1C",n:"OTP — empty",lane:0,hs:[["OTP boxes (auto-read)","gYhjE",20,255,320,54],["Back","@login",12,38,40,40],["Edit number","@login",184,205,40,32]],auto:["gYhjE",2000,"OTP read automatically"],demo:[["wrong OTP","B9k7Jx",0,0,120,36]]},
+ gYhjE:{c:"1C",n:"OTP — filled",lane:0,hs:[["Verify (backup)","az29u",20,724,320,56],["Back","@login",12,38,40,40],["Edit number","@login",184,205,40,32]],auto:["az29u",1200,"auto-verify at 6 digits"],demo:[["wrong OTP","B9k7Jx",0,0,120,36]]},
+ B9k7Jx:{c:"1C",n:"OTP — wrong OTP",lane:0,hs:[["Re-enter OTP","gYhjE",20,255,320,54],["Resend OTP","cL3AQ",262,340,84,28,800,"New OTP sent"],["Back","@login",12,38,40,40]]},
+ az29u:{c:"1C",n:"OTP — verifying",lane:0,hs:[],auto:["@afterOtp",1500,"OTP verified · new user"]},
+ Z7ZVoc:{c:"2A",n:"Start — default (no topic)",lane:1,hs:[["Pick a topic (Career)","q8T8wg",239,202,101,40],["Chat","cgOfE",129,340,101,76],["Video","vdxeW",239,340,101,76],["Language · Change","I12eZ",265,489,65,30],["Number · Change","mi0Nu",265,446,65,30],["Skip for now","j9vi7",128,752,104,36]],demo:[["nobody online → 3D-2","x3pUj",0,0,120,36]]},
+ q8T8wg:{c:"2A",n:"Start — Call, topic picked",lane:1,hs:[["Pay ₹1 & get my call","hL554",20,663,320,56],["Chat","cgOfE",129,340,101,76],["Video","vdxeW",239,340,101,76],["Language · Change","I12eZ",265,489,65,30],["Number · Change","mi0Nu",265,446,65,30],["Skip for now","j9vi7",128,752,104,36]],demo:[["nobody online → 3D-2","x3pUj",0,0,120,36]]},
+ cgOfE:{c:"2A",n:"Start — Chat, topic picked",lane:1,hs:[["Pay ₹1 & start chat","hL554",20,663,320,56],["Call","q8T8wg",20,340,101,76],["Video","vdxeW",239,340,101,76],["Language · Change","I12eZ",265,489,65,30],["Skip for now","j9vi7",128,752,104,36]],demo:[["nobody online → 3D-2","x3pUj",0,0,120,36]]},
+ vdxeW:{c:"2A",n:"Start — Video, topic picked",lane:1,hs:[["Pay ₹1 & start video (camera + mic asked first)","hL554",20,663,320,56,1200,"Camera and mic allowed"],["Call","q8T8wg",20,340,101,76],["Chat","cgOfE",129,340,101,76],["Language · Change","I12eZ",265,489,65,30],["Skip for now","j9vi7",128,752,104,36]],demo:[["camera / mic denied","_toast",0,0,120,36,0,"Permission denied · not charged · try Call or Chat"],["nobody online → 3D-2","x3pUj",120,0,120,36]]},
+ I12eZ:{c:"2A",n:"Start — Language sheet",lane:1,hs:[["Done","_back",16,720,328,56],["Close sheet","_back",0,0,360,460]]},
+ o4Wg4O:{c:"2A",n:"Start — already paid",lane:1,hs:[["Get my call (→ 3A, no payment)","@3A",20,690,320,56],["Chat","_toast",129,340,101,76,0,"Button changes to 'Start chat'"],["Video","_toast",239,340,101,76,0,"Button changes to 'Start video'"],["Skip for now","GbSkF",128,752,104,36]]},
+ hL554:{c:"P1",n:"Pay ₹1 (sheet)",lane:1,hs:[["Pay ₹1","S1K5Ni",20,663,320,56],["Close (choices kept)","_back",314,341,36,36],["Other UPI app","_toast",16,615,328,56,0,"Opens the phone's UPI app chooser"],["Tap outside","_back",0,0,360,313]]},
+ S1K5Ni:{c:"P2",n:"Checking payment",lane:1,hs:[],auto:["xVcWW",2200,"payment confirmed by backend"],demo:[["payment failed","BpyLe",0,0,120,36],["pending 30s+","SXqNm",120,0,120,36]]},
+ BpyLe:{c:"P3",n:"Payment failed",lane:1,hs:[["Try again","S1K5Ni",20,668,320,56],["Use another UPI app","hL554",20,736,320,44]]},
+ SXqNm:{c:"P4",n:"Payment pending",lane:1,hs:[["Check again (confirmed)","xVcWW",20,668,320,56,1200,"₹1 confirmed"],["Go to Home","GbSkF",20,736,320,44]]},
+ x3pUj:{c:"3D-2",n:"All busy — before payment",lane:1,hs:[["Try again","_back",20,656,320,56],["Go to Home","@notPaidHome",20,724,320,56]]},
+ xVcWW:{c:"3A",n:"Searching — details empty",lane:2,hs:[["Cancel","C2tEcI",139,748,83,40],["Type details","WlSOB",36,578,288,144]],auto:["@3B",3000,"astrologer accepts"],demo:[["no answer / busy","T4R2Yw",0,0,120,36]]},
+ WlSOB:{c:"3A",n:"Searching — details filled",lane:2,hs:[["Cancel","C2tEcI",139,748,83,40]],auto:["@3B",2500,"astrologer accepts"],demo:[["no answer / busy","T4R2Yw",0,0,120,36]]},
+ F8Jnw:{c:"3B",n:"Astrologer found — Call",lane:2,hs:[["Cancel","C2tEcI",139,748,83,40]],auto:["msjtB",2000,"Smartflo rings your phone"],demo:[["no Smartflo astrologer → in-app call","E2qI00",0,0,120,36]]},
+ mbsqL:{c:"3B",n:"Astrologer found — Chat",lane:2,hs:[["Cancel","C2tEcI",139,748,83,40]],auto:["TpjyR",2000,"Gayatri joins the chat"]},
+ oB0tz:{c:"3B",n:"Astrologer found — Video",lane:2,hs:[["Cancel","C2tEcI",139,748,83,40]],auto:["hJTWJ",2000,"video call opens"]},
+ T4R2Yw:{c:"3C",n:"Trying another astrologer",lane:2,hs:[["Cancel","C2tEcI",139,748,83,40]],auto:["eCe6Y",2500,"2 min, nobody connected"],demo:[["next astrologer accepts","@3B",0,0,120,36]]},
+ eCe6Y:{c:"3D-1",n:"All busy — already paid",lane:2,hs:[["Okay, I'll wait (→ 3B after 3s)","@3B",20,656,320,56,3000,"We'll keep trying. You can close the app."],["Save for later","@saved",20,724,320,56]]},
+ C2tEcI:{c:"3G",n:"Stop searching? (sheet)",lane:2,hs:[["Close sheet","_back",0,0,360,474],["Keep searching","_back",20,656,320,56],["Leave","@saved",20,724,320,56]]},
+ msjtB:{c:"4A",n:"Your phone is ringing",lane:3,hs:[["See native dialer (reference)","HthrY",46,617,268,33]],auto:["@4A",2000,"user answered"],demo:[["user missed call","z8fMn",0,0,120,36]]},
+ HthrY:{c:"4A-ref",n:"Android native incoming call (reference)",lane:3,hs:[["Answer","@4A",220,640,120,110],["Decline","z8fMn",20,640,120,110]]},
+ G9kAVr:{c:"4B",n:"Session — Call",lane:3,hs:[["End Call","dk06z",20,728,320,52]],auto:["GEz6E",3000,"1 min left"],demo:[["ended < 60s","aziSx",0,0,120,36]]},
+ E2qI00:{c:"4B",n:"Session — In-app call (fallback)",lane:3,hs:[["End Call","dk06z",20,728,320,52],["+ Add your birth details","_toast",20,474,320,65,0,"Details update on Gayatri's screen live"]],auto:["GEz6E",3000,"1 min left"],demo:[["network drop","OuDyd",0,0,120,36],["ended < 60s","aziSx",120,0,120,36]]},
+ TpjyR:{c:"4B",n:"Session — Chat",lane:3,hs:[["End","dk06z",291,47,53,32]],auto:["S7KT0",3000,"1 min left"],demo:[["user didn't join in 60s","R9J789",0,0,120,36],["network drop","OuDyd",120,0,120,36],["ended < 60s","aziSx",240,0,120,36]]},
+ hJTWJ:{c:"4B",n:"Session — Video",lane:3,hs:[["End","dk06z",276,687,64,81]],auto:["ii2OR",3000,"1 min left"],demo:[["user didn't join in 60s","R9J789",0,0,120,36],["network drop","OuDyd",120,0,120,36],["ended < 60s","aziSx",240,0,120,36]]},
+ OuDyd:{c:"4B",n:"Reconnecting (Chat / Video / In-app)",lane:3,hs:[],auto:["_back",2500,"reconnected within 30s"],demo:[["reconnect failed, under 60s used","aziSx",0,0,120,36]]},
+ GEz6E:{c:"4C",n:"1 min left — Call",lane:3,hs:[["Recharge","rZacc",234,110,92,34],["End Call","dk06z",20,728,320,52]],auto:["dk06z",3500,"time up → session ends"]},
+ S7KT0:{c:"4C",n:"1 min left — Chat",lane:3,hs:[["Recharge","rZacc",238,137,92,34],["End","dk06z",291,47,53,32]],auto:["dk06z",3500,"time up → chat closes"]},
+ ii2OR:{c:"4C",n:"1 min left — Video",lane:3,hs:[["Recharge","rZacc",238,585,92,34],["End","dk06z",276,687,64,81]],auto:["dk06z",3500,"time up → video ends"]},
+ z8fMn:{c:"4D",n:"Missed — Call",lane:3,hs:[["Call me again","msjtB",20,656,320,56],["Save for later","@saved",20,724,320,56]],demo:[["2 retries failed","cTitq",0,0,120,36]]},
+ R9J789:{c:"4D",n:"Missed — Chat / Video",lane:3,hs:[["Connect again","@3A",20,656,320,56],["Save for later","@saved",20,724,320,56]]},
+ cTitq:{c:"4E",n:"We couldn't reach you",lane:3,hs:[["Go to Home","@saved",20,724,320,56]]},
+ aziSx:{c:"4F",n:"Ended early (under 60s, session kept)",lane:3,hs:[["Try again","@3A",20,656,320,56],["Save for later","@saved",20,724,320,56]]},
+ dk06z:{c:"5A",n:"Rating — no rating",lane:4,hs:[["★1","eJqsx",65,305,38,36],["★2","eJqsx",113,305,38,36],["★3","eJqsx",161,305,38,36],["★4","JM2LR",209,305,38,36],["★5","JM2LR",257,305,38,36],["Skip","rZacc",154,752,52,36]]},
+ JM2LR:{c:"5A",n:"Rating — 5 stars",lane:4,hs:[["★1","eJqsx",65,305,38,36],["★2","eJqsx",113,305,38,36],["★3","eJqsx",161,305,38,36],["Submit","rZacc",20,696,320,56],["Skip","rZacc",154,752,52,36]]},
+ eJqsx:{c:"5A",n:"Rating — 2 stars",lane:4,hs:[["★4","JM2LR",209,305,38,36],["★5","JM2LR",257,305,38,36],["Submit","uARYx",20,696,320,56],["Skip","rZacc",154,752,52,36]]},
+ rZacc:{c:"5B",n:"Continue with Gayatri (recharge)",lane:4,hs:[["Recharge & Call","TO9MX",20,679,320,56],["Maybe later","XDieZ",129,752,103,36],["Close","XDieZ",12,40,36,36]]},
+ uARYx:{c:"5B-low",n:"Try another astrologer",lane:4,hs:[["Recharge & Call","TO9MX",20,696,320,56],["Maybe later","XDieZ",129,752,103,36],["Close","XDieZ",12,40,36,36]]},
+ TO9MX:{c:"5C",n:"Payment success → connecting",lane:4,hs:[],auto:["@afterRecharge",2000,"new session with Gayatri"]},
+ XDieZ:{c:"5D-1",n:"Home — after good session",lane:4,hs:[["Call again","rZacc",216,123,116,36]]},
+ j9vi7:{c:"5D-2a",n:"Home — not paid yet",lane:4,hs:[["Start for ₹1","Z7ZVoc",242,132,88,36]]},
+ GbSkF:{c:"5D-2b",n:"Home — ₹1 session saved",lane:4,hs:[["Start now","o4Wg4O",247,132,83,36]]},
+ K3iEW:{c:"6A-1",n:"Home — used ₹1 session, never recharged",lane:5,hs:[["Live astrologers","iQxdw",16,416,328,79],["Talk to Gayatri again","rZacc",16,100,328,82],["First recharge offer","rZacc",16,198,328,54]]},
+ ZHDhK:{c:"6A-2",n:"Home — paid user",lane:5,hs:[["Live astrologers","iQxdw",16,445,328,79],["Gayatri card → profile","iQxdw",16,134,104,100],["Acharya Mohan card → profile","iQxdw",128,134,104,100],["Meera card → profile","iQxdw",240,134,104,100],["Gayatri · Call Again","V50CA",24,241,88,30],["Mohan · Call Again","V50CA",136,241,88,30],["Meera (busy) · Call Again","O2VVGw",248,241,88,30]]},
+ E8JMTO:{c:"6A-3a",n:"Home — not paid yet",lane:5,hs:[["Live astrologers","iQxdw",16,363,328,79],["Start for ₹1","Z7ZVoc",242,132,88,36]]},
+ w1Jx8:{c:"6A-3b",n:"Home — ₹1 session saved",lane:5,hs:[["Live astrologers","iQxdw",16,363,328,79],["Start now","o4Wg4O",247,132,83,36]]},
+ iQxdw:{c:"6B",n:"Astrologer profile",lane:5,hs:[["Back","_back",8,40,40,40],["Call ₹12/min","V50CA",185,732,159,52],["Chat ₹12/min","_toast",16,732,159,52,0,"Paid chat flow isn't part of this prototype"]],demo:[["balance < 5 min (6D)","htVat",0,0,120,36]]},
+ V50CA:{c:"6C",n:"Call confirm (sheet)",lane:5,hs:[["Close sheet","_back",0,0,360,432],["Call Me Now","F8Jnw",20,724,320,56]],demo:[["astrologer busy","O2VVGw",0,0,120,36]]},
+ htVat:{c:"6D",n:"Low balance (sheet)",lane:5,hs:[["Close sheet","_back",0,0,360,453],["Recharge & Call","TO9MX",20,686,320,56],["Call with current balance","F8Jnw",90,750,180,34]]},
+ O2VVGw:{c:"6E",n:"Astrologer busy",lane:5,hs:[["Wait for Gayatri","eCe6Y",20,656,320,56],["Talk to a similar astrologer","xVcWW",20,724,320,56],["Close","@home",12,39,38,38]]},
+ X5HJbg:{c:"6F",n:"Paid call — in call",lane:5,hs:[["End Call","c8m6k",20,728,320,52]],auto:["uwQ0I",3000,"balance: 1 min left"],demo:[["balance 1 min left (6G)","uwQ0I",0,0,120,36],["ended < 60s (not charged)","aziSx",120,0,120,36]]},
+ uwQ0I:{c:"6G",n:"Paid call — balance ending",lane:5,hs:[["Recharge (extends call)","X5HJbg",234,110,92,34,2000,"Payment successful · ₹100 added · call extended"],["End Call","c8m6k",20,728,320,52]],auto:["c8m6k",3000,"balance ended → call cut"]},
+ c8m6k:{c:"6H",n:"Call summary",lane:5,hs:[["Call Again","V50CA",20,656,320,56],["Go to Home","ZHDhK",20,724,320,56],["Rate stars","_toast",75,434,210,32,0,"Thanks for rating Gayatri ⭐"]]},
+ j38UQq:{c:"1B-A",n:"Login — Version A",lane:6,hs:[["Continue","cL3AQ",20,682,320,56]]},
+ EYyxQ:{c:"2A-A",n:"Start — Version A (no payment)",lane:6,hs:[["Get my free call (→ 3A-A)","lM0Xc",20,663,320,56],["Chat","_toast",129,340,101,76,0,"Button changes to 'Start my free chat'"],["Video","_toast",239,340,101,76,0,"Button changes to 'Start my free video'"],["Skip for now","ZnBDk",128,752,104,36]],demo:[["nobody online → 3D-2","x3pUj",0,0,120,36]]},
+ lM0Xc:{c:"3A-A",n:"Searching — Version A (no tag)",lane:6,hs:[["Cancel","C2tEcI",139,748,83,40]],auto:["F8Jnw",2500,"astrologer accepts"],demo:[["no answer / busy","T4R2Yw",0,0,120,36]]},
+ ZnBDk:{c:"5D-2-A",n:"Home — Version A",lane:6,hs:[["Start now","EYyxQ",247,132,83,36]]}
+};
+const LANES={0:"Lane 0 · Login",1:"Lane 1 · Entry + ₹1 payment",2:"Lane 2 · Matching",3:"Lane 3 · Session",4:"Lane 4 · Post-session",5:"Lane 5 · Returning user",6:"Lane 6 · Version A"};
+const MAIN={1:["bru2z","mi0Nu","d1OkdX","cL3AQ","gYhjE","az29u","Z7ZVoc","q8T8wg","hL554","S1K5Ni","xVcWW","F8Jnw","msjtB","G9kAVr","GEz6E","dk06z","JM2LR","rZacc","TO9MX","msjtB"],
+            2:["bru2z","ZHDhK","V50CA","F8Jnw","msjtB","X5HJbg","uwQ0I","c8m6k","ZHDhK"],
+            3:["bru2z","j38UQq","cL3AQ","gYhjE","az29u","EYyxQ","lM0Xc","F8Jnw","msjtB","G9kAVr","GEz6E","dk06z"]};
+/* Quick paths from the brief: [label, journey, mode, paid(₹1), start screen] */
+const PATHS=[["Call",1,"call",false,"bru2z"],["Chat",1,"chat",false,"cgOfE"],["Video",1,"video",false,"vdxeW"],["Payment fail / pending",1,"call",false,"S1K5Ni"],["Busy",1,"call",true,"T4R2Yw"],["Not paid",1,"call",false,"x3pUj"],["Cancel",1,"call",true,"xVcWW"],["Missed",1,"call",true,"z8fMn"],["Early end",1,"call",true,"aziSx"],["Skip",1,"call",false,"Z7ZVoc"],["Version A",3,"call",false,"bru2z"]];
+const st={j:1,paid:false,wallet:false,mode:"call"};
+const MODE={q8T8wg:"call",cgOfE:"chat",vdxeW:"video",o4Wg4O:"call",EYyxQ:"call",F8Jnw:"call",E2qI00:"call",mbsqL:"chat",oB0tz:"video",TpjyR:"chat",hJTWJ:"video",S7KT0:"chat",ii2OR:"video",G9kAVr:"call",GEz6E:"call"};
+const PAID_ON=["xVcWW","WlSOB","GbSkF","o4Wg4O","w1Jx8"],PAID_OFF=["Z7ZVoc","j9vi7","E8JMTO","mi0Nu"];
+const WALLET_ON=["V50CA","htVat","TO9MX","O2VVGw","X5HJbg","uwQ0I","c8m6k","ZHDhK","K3iEW"],WALLET_OFF=["Z7ZVoc","E8JMTO","w1Jx8","mi0Nu","j9vi7","GbSkF","j38UQq"];
+const R={
+ "@splash":()=>st.j===1?"mi0Nu":st.j===3?"j38UQq":"ZHDhK",
+ "@login":()=>st.j===3?"j38UQq":"d1OkdX",
+ "@afterOtp":()=>st.j===3?"EYyxQ":"Z7ZVoc",
+ "@home":()=>st.j===2?(st.wallet?"ZHDhK":st.paid?"w1Jx8":"E8JMTO"):st.j===3?"ZnBDk":(st.paid?"GbSkF":"j9vi7"),
+ "@saved":()=>st.j===3?"ZnBDk":st.j===2&&!st.wallet?"w1Jx8":"GbSkF",
+ "@notPaidHome":()=>st.j===3?"ZnBDk":"j9vi7",
+ "@3A":()=>st.j===3?"lM0Xc":"xVcWW",
+ "@3B":()=>st.mode==="chat"?"mbsqL":st.mode==="video"?"oB0tz":"F8Jnw",
+ "@4A":()=>st.wallet?"X5HJbg":"G9kAVr",
+ "@afterRecharge":()=>st.mode==="chat"?"TpjyR":st.mode==="video"?"hJTWJ":"msjtB"
+};
+const res=t=>t&&t[0]==="@"?R[t]():t;
+const $=id=>document.getElementById(id);
+let cur=null,hist=[],timers=[],tick=null,visited=[];
+function clearTimers(){timers.forEach(clearTimeout);timers=[];clearInterval(tick);$("timer").style.display="none";$("toast").style.display="none"}
+function toast(msg,ms){const t=$("toast");t.textContent=msg;t.style.display="block";if(ms)timers.push(setTimeout(()=>t.style.display="none",ms))}
+function code(t){if(t==="_back")return "back";if(t==="_toast")return "message";return S[res(t)].c}
+function countdown(ms,label){const el=$("timer");let left=ms;el.style.display="block";const draw=()=>el.textContent="auto → "+label+" · "+(left/1000).toFixed(1)+"s";draw();tick=setInterval(()=>{left-=100;if(left<=0){clearInterval(tick);return}draw()},100)}
+function label(t){if(t==="_back")return "back";if(t==="_toast")return "message";const r=res(t);return S[r].c+" "+S[r].n+(t[0]==="@"?" ("+t+")":"")}
+function go(id,reset){
+  if(id==="_back")return back();
+  id=res(id);
+  if(!S[id]){console.error("Missing screen",id);alert("Broken link → "+id);return}
+  clearTimers();
+  if(reset){hist=[];visited=[]}else if(cur)hist.push(cur);
+  if(S[id].lane===5)st.j=2;
+  if(S[id].lane===6)st.j=3;
+  if(MODE[id])st.mode=MODE[id];
+  if(PAID_ON.includes(id))st.paid=true;if(PAID_OFF.includes(id))st.paid=false;
+  if(WALLET_ON.includes(id))st.wallet=true;if(WALLET_OFF.includes(id))st.wallet=false;
+  cur=id;visited.push(id);const s=S[id];
+  $("img").src="screens/"+id+".png";$("canvas").style.height=(s.h||800)+"px";$("screen").scrollTop=0;
+  [...$("canvas").querySelectorAll(".hs")].forEach(e=>e.remove());
+  s.hs.forEach(h=>addHs(h,false));
+  (s.demo||[]).forEach(d=>addHs(["demo: "+d[0],...d.slice(1)],true));
+  $("code").textContent=s.c;$("name").textContent=s.n;
+  $("badge").textContent="Journey "+st.j+(st.j===3?" · Version A":st.wallet?" · wallet":st.paid?" · ₹1 paid":" · not paid")+" · "+st.mode;$("badge").className="badge"+(st.paid||st.wallet?" paid":"");
+  $("links").innerHTML=s.hs.map(h=>"<li>"+h[0]+" → "+label(h[1])+"</li>").join("")+(s.auto?"<li>auto "+s.auto[1]/1000+"s ("+s.auto[2]+") → "+label(s.auto[0])+"</li>":"");
+  $("demoRow").innerHTML=(s.demo||[]).map((d,i)=>`<button class="demo" onclick="proto.demo(${i})">Demo: ${d[0]}${d[1]==="_toast"?"":" → "+code(d[1])}</button>`).join("");
+  const m=MAIN[st.j];let seenUpTo=-1;m.forEach((k,i)=>{if(visited.includes(k)&&i<=seenUpTo+1)seenUpTo=i});
+  $("path").innerHTML=m.map((k,i)=>`<i class="${k===id&&i>=seenUpTo-1?"cur":i<=seenUpTo?"done":""}">${S[k].c}</i>`).join("");
+  document.querySelectorAll(".lane button").forEach(b=>b.classList.toggle("on",b.dataset.id===id));
+  document.querySelectorAll(".jbtn").forEach(b=>b.classList.toggle("on",b.id==="j"+st.j));
+  if(s.auto&&!$("pauseAuto").checked){const to=s.auto[0];timers.push(setTimeout(()=>go(to),s.auto[1]));countdown(s.auto[1],code(to))}
+  history.replaceState(null,"","#j"+st.j+"/"+id);
+}
+function addHs([lbl,to,x,y,w,h,delay,msg],demo){
+  const d=document.createElement("div");d.className="hs"+(demo?" demo":"");d.title=lbl;d.dataset.label=lbl;d.dataset.to=to;
+  Object.assign(d.style,{left:x+"px",top:y+"px",width:w+"px",height:h+"px"});
+  d.onclick=()=>{if(to==="_toast"){toast(msg,1800);return}if(delay){clearTimers();toast(msg||"…");countdown(delay,code(to));timers.push(setTimeout(()=>go(to),delay))}else go(to)};
+  $("canvas").appendChild(d);
+}
+function demo(i){const d=S[cur].demo[i];if(d[1]==="_toast"){toast(d[7],1800);return}go(d[1])}
+function back(){if(!hist.length)return;clearTimers();const p=hist.pop();const h=hist.slice(),v=visited.slice();go(p,true);hist=h;visited=v}
+function start(j){st.j=j;st.paid=false;st.wallet=j===2;st.mode="call";go("bru2z",true)}
+function path(i){const [,j,mode,paid,s]=PATHS[i];st.j=j;st.mode=mode;st.paid=paid;st.wallet=false;go(s,true)}
+$("pathRow").innerHTML="<span style='font-size:11px;opacity:.6;align-self:center'>Paths:</span>"+PATHS.map((p,i)=>`<button class="pathb" onclick="proto.path(${i})">${p[0]}</button>`).join("");
+const lanes=$("lanes");
+Object.entries(LANES).forEach(([k,t])=>{const d=document.createElement("div");d.className="lane";d.innerHTML="<h3>"+t+"</h3>";const r=document.createElement("div");r.className="row";Object.entries(S).filter(([,s])=>s.lane==k).forEach(([id,s])=>{const b=document.createElement("button");b.textContent=s.c+(s.n.includes(" — ")?" · "+s.n.split(" — ")[1]:"");b.dataset.id=id;b.title=s.n;b.onclick=()=>go(id);r.appendChild(b)});d.appendChild(r);lanes.appendChild(d)});
+$("showHs").onchange=e=>$("screen").classList.toggle("show",e.target.checked);
+$("pauseAuto").onchange=()=>{const h=hist.slice(),v=visited.slice();go(cur,true);hist=h;visited=v};
+document.addEventListener("keydown",e=>{if(e.key==="h"||e.key==="H"){const c=$("showHs");c.checked=!c.checked;c.onchange({target:c})}if(e.key==="ArrowLeft")back();if(e.key==="1")start(1);if(e.key==="2")start(2);if(e.key==="3")start(3)});
+window.proto={go,back,start,path,demo,S,st,res,R,get cur(){return cur}};
+const m=location.hash.match(/^#j([123])\/(\w+)/);
+if(m&&S[m[2]]){st.j=+m[1];st.wallet=st.j===2;go(m[2],true)}else start(1);
+</script>
+</body>
+</html>
